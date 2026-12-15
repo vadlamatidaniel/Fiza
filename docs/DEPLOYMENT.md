@@ -20,10 +20,14 @@ Fiza/
 │   │   ├── cloudwatch/            # log group with retention
 │   │   ├── alb/                   # ALB, target group, health check, listeners, optional ACM + Route 53
 │   │   └── ecs/                   # cluster, task definition, service (circuit-breaker rollback)
-│   └── environments/dev/          # composes modules; backend, variables, tfvars, outputs
+│   ├── environments/dev/          # composes modules; backend, variables, tfvars, outputs
+│   │   └── tests/plan.tftest.hcl  # offline plan tests (mocked AWS provider)
+│   └── .tflint.hcl                # TFLint config (recommended + AWS ruleset)
 ├── scripts/                       # 00..06 deployment scripts (see §5)
 ├── iam-policies/                  # IAM policies for the humans/roles that deploy
-└── docs/DEPLOYMENT.md
+└── docs/
+    ├── DEPLOYMENT.md
+    └── BACKEND_CHECKLIST.md       # what to include / exclude when adding backend/
 ```
 
 ## 2. Architecture
@@ -193,7 +197,23 @@ last 10 are kept, so every recent revision still has its image.
 Cost levers for dev: `desired_count = 0` outside working hours (saves Fargate only); destroying
 the whole dev stack when it is idle for weeks (NAT/ALB/IPv4 stop billing).
 
-## 8. Security decisions and Checkov exceptions
+## 8. Quality checks (no AWS access needed)
+
+```bash
+./scripts/01-terraform.sh validate     # terraform fmt -check + validate
+./scripts/01-terraform.sh test         # 7 offline plan tests (mocked AWS provider)
+cd terraform && tflint --init --config "$(pwd)/.tflint.hcl" && tflint --recursive --config "$(pwd)/.tflint.hcl"
+checkov -d terraform --framework terraform
+shellcheck -x scripts/*.sh
+```
+
+The plan tests check: 2 public and 2 private subnets; NAT count for `single`, `per_az` and `none`;
+HTTP-only without a domain; HTTPS with a Route 53 domain or an existing certificate; and that an
+image tag of `latest` or an unknown NAT mode is rejected. `terraform test` needs `terraform init`
+first; with a remote backend configured that is `./scripts/01-terraform.sh init`, otherwise
+`terraform init -backend=false`.
+
+## 9. Security decisions and Checkov exceptions
 
 Checkov: 147 passed, 14 flagged. Flagged items are accepted for dev:
 

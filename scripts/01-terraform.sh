@@ -3,6 +3,7 @@
 #
 #   ./01-terraform.sh init                 # init remote backend (needs backend.hcl)
 #   ./01-terraform.sh validate             # fmt check + validate
+#   ./01-terraform.sh test                 # offline plan tests (mocked AWS, no credentials)
 #   ./01-terraform.sh plan-ecr             # FIRST DEPLOY ONLY: plan just the ECR repo
 #   ./01-terraform.sh plan   <image_tag>   # full plan, saved to tfplan
 #   ./01-terraform.sh apply                # applies the SAVED plan only (after review/approval)
@@ -22,6 +23,9 @@ case "$CMD" in
   validate)
     terraform fmt -recursive -check "${REPO_ROOT}/terraform"
     terraform validate
+    ;;
+  test)
+    terraform test
     ;;
   plan-ecr)
     # The ECS service needs an image to exist. On the very first deployment we
@@ -43,5 +47,5 @@ case "$CMD" in
     rm -f tfplan tfplan.txt
     ;;
   *)
-    sed -n '2,12p' "$0"; exit 1 ;;
+    sed -n '2,13p' "$0"; exit 1 ;;
 esac

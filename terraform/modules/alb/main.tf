@@ -56,19 +56,16 @@ resource "aws_acm_certificate" "this" {
   }
 }
 
+# Single-domain certificate => exactly one validation record. A static count
+# (instead of for_each over domain_validation_options) keeps plans working even
+# when validation details are only known after apply.
 resource "aws_route53_record" "cert_validation" {
-  for_each = local.create_certificate ? {
-    for dvo in aws_acm_certificate.this[0].domain_validation_options : dvo.domain_name => {
-      name   = dvo.resource_record_name
-      record = dvo.resource_record_value
-      type   = dvo.resource_record_type
-    }
-  } : {}
+  count = local.create_certificate ? 1 : 0
 
   zone_id         = var.route53_zone_id
-  name            = each.value.name
-  type            = each.value.type
-  records         = [each.value.record]
+  name            = one(aws_acm_certificate.this[0].domain_validation_options).resource_record_name
+  type            = one(aws_acm_certificate.this[0].domain_validation_options).resource_record_type
+  records         = [one(aws_acm_certificate.this[0].domain_validation_options).resource_record_value]
   ttl             = 60
   allow_overwrite = true
 }
@@ -76,7 +73,7 @@ resource "aws_route53_record" "cert_validation" {
 resource "aws_acm_certificate_validation" "this" {
   count                   = local.create_certificate ? 1 : 0
   certificate_arn         = aws_acm_certificate.this[0].arn
-  validation_record_fqdns = [for r in aws_route53_record.cert_validation : r.fqdn]
+  validation_record_fqdns = aws_route53_record.cert_validation[*].fqdn
 }
 
 locals {

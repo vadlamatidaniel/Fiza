@@ -49,6 +49,10 @@ variable "nat_gateway_mode" {
   description = "single | per_az | none. See docs/DEPLOYMENT.md cost section."
   type        = string
   default     = "single"
+  validation {
+    condition     = contains(["single", "per_az", "none"], var.nat_gateway_mode)
+    error_message = "nat_gateway_mode must be single, per_az or none."
+  }
 }
 
 variable "alb_ingress_cidrs" {
