@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the backend image with a UNIQUE tag, push to ECR, show scan results.
-#   APP_DIR=/path/to/fiza-backend ./02-build-push.sh
+#   ./02-build-push.sh            (builds backend/; override with APP_DIR=...)
 # Prints the tag on the last line (consumed by 03-deploy.sh).
 source "$(dirname "$0")/common.sh"
 require aws docker git
@@ -10,7 +10,7 @@ load_tf_outputs
 
 PLATFORM="${PLATFORM:-linux/amd64}" # linux/arm64 if cpu_architecture=ARM64
 GIT_SHA="$(git -C "${APP_DIR}" rev-parse --short=8 HEAD 2>/dev/null || echo nogit)"
-if [[ -n "$(git -C "${APP_DIR}" status --porcelain 2>/dev/null || true)" ]]; then
+if [[ -n "$(git -C "${APP_DIR}" status --porcelain -- . 2>/dev/null || true)" ]]; then
   warn "Working tree has uncommitted changes; tag will be marked -dirty."
   GIT_SHA="${GIT_SHA}-dirty"
 fi

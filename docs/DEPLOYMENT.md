@@ -8,7 +8,8 @@
 ## 1. Layout
 
 ```
-fiza-infra/
+Fiza/
+├── backend/                       # Fiza Python backend (Dockerfile lives here)
 ├── terraform/
 │   ├── bootstrap/                 # S3 state bucket (local state, run once per account)
 │   ├── modules/
@@ -113,7 +114,7 @@ cp backend.hcl.example backend.hcl               # bucket = output above
 ./scripts/01-terraform.sh apply                  # ← approval
 
 # 4. Build + push with a unique tag (git sha + UTC timestamp)
-APP_DIR=/path/to/fiza-backend ./scripts/02-build-push.sh
+./scripts/02-build-push.sh                       # builds backend/
 # last line prints e.g. 3f9c2ab1-20261215T103000Z
 ```
 
@@ -132,7 +133,7 @@ Expected: `running=1`, rollout `COMPLETED`, target state `healthy`, `HTTP 200`.
 ### Every later release
 
 ```bash
-TAG=$(APP_DIR=/path/to/fiza-backend ./scripts/02-build-push.sh | tail -1)
+TAG=$(./scripts/02-build-push.sh | tail -1)
 ./scripts/03-deploy.sh "$TAG"          # new task-def revision → update-service → wait stable
 HEALTH_PATH=/<health> ./scripts/04-verify.sh
 ```

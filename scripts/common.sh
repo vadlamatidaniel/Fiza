@@ -6,8 +6,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ENVIRONMENT="${ENVIRONMENT:-dev}"
 TF_DIR="${REPO_ROOT}/terraform/environments/${ENVIRONMENT}"
 
-# Path to the Fiza backend source (contains the Dockerfile). Override as needed.
-APP_DIR="${APP_DIR:-${REPO_ROOT}/../fiza-backend}"
+# Fiza backend source (contains the Dockerfile): backend/ in this repo. Override with APP_DIR.
+APP_DIR="${APP_DIR:-${REPO_ROOT}/backend}"
 
 # Credentials come ONLY from the standard AWS chain (SSO profile / assumed role).
 # Example: export AWS_PROFILE=fiza-dev-deployer

@@ -12,7 +12,7 @@ source "$(dirname "$0")/common.sh"
 require terraform
 
 CMD="${1:-}"; shift || true
-cd "${TF_DIR}"
+cd "${TF_DIR}" || die "Missing ${TF_DIR}"
 
 case "$CMD" in
   init)
