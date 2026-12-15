@@ -1,0 +1,161 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "TerraformStateObjects",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+      "Resource": [
+        "arn:aws:s3:::STATE_BUCKET/fiza/dev/terraform.tfstate",
+        "arn:aws:s3:::STATE_BUCKET/fiza/dev/terraform.tfstate.tflock"
+      ]
+    },
+    {
+      "Sid": "TerraformStateBucketList",
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": "arn:aws:s3:::STATE_BUCKET"
+    },
+    {
+      "Sid": "ReadOnlyDiscovery",
+      "Effect": "Allow",
+      "Action": [
+        "sts:GetCallerIdentity",
+        "ec2:Describe*",
+        "elasticloadbalancing:Describe*",
+        "ecs:Describe*",
+        "ecs:List*",
+        "ecr:DescribeRepositories",
+        "ecr:GetAuthorizationToken",
+        "logs:DescribeLogGroups",
+        "logs:ListTagsForResource",
+        "iam:GetRole",
+        "iam:GetRolePolicy",
+        "iam:ListRolePolicies",
+        "iam:ListAttachedRolePolicies",
+        "iam:ListInstanceProfilesForRole",
+        "acm:DescribeCertificate",
+        "acm:ListCertificates",
+        "acm:ListTagsForCertificate",
+        "route53:GetHostedZone",
+        "route53:ListResourceRecordSets",
+        "route53:GetChange",
+        "route53:ListTagsForResource"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "VpcNetworkingInRegion",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:CreateVpc", "ec2:DeleteVpc", "ec2:ModifyVpcAttribute",
+        "ec2:CreateSubnet", "ec2:DeleteSubnet", "ec2:ModifySubnetAttribute",
+        "ec2:CreateInternetGateway", "ec2:DeleteInternetGateway", "ec2:AttachInternetGateway", "ec2:DetachInternetGateway",
+        "ec2:CreateRouteTable", "ec2:DeleteRouteTable", "ec2:AssociateRouteTable", "ec2:DisassociateRouteTable",
+        "ec2:CreateRoute", "ec2:DeleteRoute", "ec2:ReplaceRoute",
+        "ec2:AllocateAddress", "ec2:ReleaseAddress", "ec2:DisassociateAddress",
+        "ec2:CreateNatGateway", "ec2:DeleteNatGateway",
+        "ec2:CreateVpcEndpoint", "ec2:DeleteVpcEndpoints", "ec2:ModifyVpcEndpoint",
+        "ec2:CreateSecurityGroup", "ec2:DeleteSecurityGroup",
+        "ec2:AuthorizeSecurityGroupIngress", "ec2:AuthorizeSecurityGroupEgress",
+        "ec2:RevokeSecurityGroupIngress", "ec2:RevokeSecurityGroupEgress",
+        "ec2:ModifySecurityGroupRules", "ec2:UpdateSecurityGroupRuleDescriptionsIngress", "ec2:UpdateSecurityGroupRuleDescriptionsEgress",
+        "ec2:CreateTags", "ec2:DeleteTags"
+      ],
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "REGION" } }
+    },
+    {
+      "Sid": "LoadBalancer",
+      "Effect": "Allow",
+      "Action": "elasticloadbalancing:*",
+      "Resource": [
+        "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:loadbalancer/app/fiza-dev-*",
+        "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:listener/app/fiza-dev-*",
+        "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:listener-rule/app/fiza-dev-*",
+        "arn:aws:elasticloadbalancing:REGION:ACCOUNT_ID:targetgroup/fiza-dev-*"
+      ]
+    },
+    {
+      "Sid": "EcsClusterAndService",
+      "Effect": "Allow",
+      "Action": [
+        "ecs:CreateCluster", "ecs:DeleteCluster", "ecs:UpdateCluster", "ecs:PutClusterCapacityProviders", "ecs:UpdateClusterSettings",
+        "ecs:CreateService", "ecs:UpdateService", "ecs:DeleteService",
+        "ecs:TagResource", "ecs:UntagResource"
+      ],
+      "Resource": [
+        "arn:aws:ecs:REGION:ACCOUNT_ID:cluster/fiza-dev-*",
+        "arn:aws:ecs:REGION:ACCOUNT_ID:service/fiza-dev-*",
+        "arn:aws:ecs:REGION:ACCOUNT_ID:task-definition/fiza-dev-*"
+      ]
+    },
+    {
+      "Sid": "EcsTaskDefinitionsNotScopable",
+      "Effect": "Allow",
+      "Action": ["ecs:RegisterTaskDefinition", "ecs:DeregisterTaskDefinition"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "EcrRepository",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:CreateRepository", "ecr:DeleteRepository",
+        "ecr:PutLifecyclePolicy", "ecr:GetLifecyclePolicy", "ecr:DeleteLifecyclePolicy",
+        "ecr:PutImageScanningConfiguration", "ecr:PutImageTagMutability",
+        "ecr:ListTagsForResource", "ecr:TagResource", "ecr:UntagResource"
+      ],
+      "Resource": "arn:aws:ecr:REGION:ACCOUNT_ID:repository/fiza-dev-*"
+    },
+    {
+      "Sid": "LogGroup",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup", "logs:DeleteLogGroup", "logs:PutRetentionPolicy",
+        "logs:TagResource", "logs:UntagResource", "logs:TagLogGroup"
+      ],
+      "Resource": "arn:aws:logs:REGION:ACCOUNT_ID:log-group:/ecs/fiza-dev/*"
+    },
+    {
+      "Sid": "EcsRolesOnly",
+      "Effect": "Allow",
+      "Action": [
+        "iam:CreateRole", "iam:DeleteRole", "iam:UpdateAssumeRolePolicy",
+        "iam:PutRolePolicy", "iam:DeleteRolePolicy",
+        "iam:TagRole", "iam:UntagRole"
+      ],
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/fiza-dev-*"
+    },
+    {
+      "Sid": "PassEcsRolesToEcsOnly",
+      "Effect": "Allow",
+      "Action": "iam:PassRole",
+      "Resource": "arn:aws:iam::ACCOUNT_ID:role/fiza-dev-*",
+      "Condition": { "StringEquals": { "iam:PassedToService": "ecs-tasks.amazonaws.com" } }
+    },
+    {
+      "Sid": "ServiceLinkedRolesFirstUseInAccount",
+      "Effect": "Allow",
+      "Action": "iam:CreateServiceLinkedRole",
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "iam:AWSServiceName": ["ecs.amazonaws.com", "elasticloadbalancing.amazonaws.com"]
+        }
+      }
+    },
+    {
+      "Sid": "OptionalHttpsAcm",
+      "Effect": "Allow",
+      "Action": ["acm:RequestCertificate", "acm:DeleteCertificate", "acm:AddTagsToCertificate"],
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:RequestedRegion": "REGION" } }
+    },
+    {
+      "Sid": "OptionalHttpsRoute53Zone",
+      "Effect": "Allow",
+      "Action": ["route53:ChangeResourceRecordSets"],
+      "Resource": "arn:aws:route53:::hostedzone/HOSTED_ZONE_ID"
+    }
+  ]
+}

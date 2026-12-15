@@ -1,0 +1,14 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+tfplan.txt
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+backend.hcl
+.last-known-good-taskdef
+# keep provider lock files committed: .terraform.lock.hcl

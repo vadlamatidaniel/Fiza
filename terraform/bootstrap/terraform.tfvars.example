@@ -1,0 +1,3 @@
+# Copy to terraform.tfvars and set your region.
+aws_region = "us-east-1" # CONFIRM
+project    = "fiza"
